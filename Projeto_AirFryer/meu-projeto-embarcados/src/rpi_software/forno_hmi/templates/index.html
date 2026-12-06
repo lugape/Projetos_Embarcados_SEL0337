@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forno Inteligente — HMI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='hmi.css') }}">
+</head>
+<body data-temp-max="{{ temp_max }}" data-exige-token="{{ 1 if exige_token else 0 }}">
+<header>
+  <h1>Forno Inteligente <small>SEL0337 · HMI v{{ versao }}</small></h1>
+  <div class="links">
+    <span id="b-porta" class="badge">serial</span>
+    <span id="b-esp" class="badge">ESP32</span>
+    <span id="b-link" class="badge" title="O ESP32 está recebendo o heartbeat da RPi?">RPi→ESP32</span>
+  </div>
+</header>
+
+<main>
+  <section class="painel estado">
+    <div class="temp"><span id="temp">--.-</span><small>°C</small></div>
+    <div class="alvo">alvo <b id="sp">---</b> °C</div>
+    <div id="estado" class="estado-tag">—</div>
+    <div class="barra"><div id="progresso"></div></div>
+    <div class="tempo"><span id="restante">--:--</span> restantes de <span id="total">--:--</span></div>
+    <dl class="grade">
+      <dt>Aquecedor</dt><dd><span id="heater" class="led"></span> <span id="pot">0</span>%</dd>
+      <dt>Ventoinha</dt><dd><span id="fan">0</span>%</dd>
+      <dt>Cesto</dt><dd id="cesto">—</dd>
+      <dt>Modo</dt><dd id="modo">—</dd>
+    </dl>
+    <div id="falha" class="falha" hidden></div>
+  </section>
+
+  <section class="painel comandos">
+    <h2>Preparo</h2>
+    <div class="presets">
+      <button data-t="200" data-m="15">Batata frita<br><small>200 °C · 15 min</small></button>
+      <button data-t="180" data-m="20">Frango<br><small>180 °C · 20 min</small></button>
+      <button data-t="160" data-m="12">Legumes<br><small>160 °C · 12 min</small></button>
+      <button data-t="150" data-m="5">Reaquecer<br><small>150 °C · 5 min</small></button>
+    </div>
+    <div class="campos">
+      <label>Temperatura (°C)<input id="in-temp" type="number" min="40" max="{{ temp_max }}" step="5" value="200"></label>
+      <label>Tempo (min)<input id="in-tempo" type="number" min="1" max="60" step="1" value="15"></label>
+    </div>
+    <div class="botoes">
+      <button id="bt-start" class="primario">Iniciar</button>
+      <button id="bt-set">Ajustar</button>
+      <button id="bt-pause">Pausar</button>
+      <button id="bt-resume">Retomar</button>
+      <button id="bt-stop" class="perigo">Parar</button>
+      <button id="bt-reset">Reset falha</button>
+    </div>
+    <details>
+      <summary>Ajustes de controle (avançado)</summary>
+      <div class="campos">
+        <label>Modo<select id="in-modo"><option>PID</option><option>LIGA_DESLIGA</option></select></label>
+        <label>Kp<input id="in-kp" type="number" step="0.1" placeholder="4"></label>
+        <label>Ki<input id="in-ki" type="number" step="0.001" placeholder="0.04"></label>
+        <label>Kd<input id="in-kd" type="number" step="1" placeholder="20"></label>
+        <label>Histerese (°C)<input id="in-hist" type="number" step="0.5" placeholder="2"></label>
+        <label>Ventoinha (%)<input id="in-vent" type="number" min="0" max="100" placeholder="80"></label>
+      </div>
+      <button id="bt-config">Enviar CONFIG</button>
+    </details>
+  </section>
+
+  <section class="painel grafico">
+    <h2>Comportamento térmico <small>(últimos <select id="janela"><option value="300">5</option><option value="900" selected>15</option><option value="1800">30</option><option value="3600">60</option></select> min)</small></h2>
+    <canvas id="cv" width="900" height="300"></canvas>
+    <div class="legenda"><i class="l-temp"></i>temperatura <i class="l-sp"></i>setpoint <i class="l-pot"></i>potência (%)</div>
+  </section>
+
+  <section class="painel eventos">
+    <h2>Eventos</h2>
+    <ul id="eventos"></ul>
+  </section>
+
+  <section class="painel logs">
+    <h2>Logs no microSD <small id="sessao"></small></h2>
+    <ul id="logs"></ul>
+  </section>
+</main>
+<div id="toast" hidden></div>
+<script src="{{ url_for('static', filename='hmi.js') }}"></script>
+</body>
+</html>

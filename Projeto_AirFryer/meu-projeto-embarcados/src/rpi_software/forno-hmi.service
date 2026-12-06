@@ -1,0 +1,26 @@
+# /etc/systemd/system/forno-hmi.service
+# Orquestração do serviço na Raspberry Pi: sobe no boot, reinicia em caso de
+# falha e registra a saída no journal (journalctl -u forno-hmi -f).
+[Unit]
+Description=Forno Inteligente - HMI web, supervisao UART e log CSV (SEL0337)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=dialout
+WorkingDirectory=/opt/forno-hmi
+Environment=PYTHONUNBUFFERED=1
+# Descomente para exigir token nos comandos da API/HMI:
+# Environment=FORNO_TOKEN=troque-este-token
+ExecStart=/opt/forno-hmi/venv/bin/python -m forno_hmi --porta /dev/serial0 --dir-logs /home/pi/forno_logs --http-porta 8080
+Restart=always
+RestartSec=3
+# Endurecimento básico
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/home/pi/forno_logs
+
+[Install]
+WantedBy=multi-user.target
