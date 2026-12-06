@@ -50,7 +50,7 @@ Escola de Engenharia de São Carlos – Universidade de São Paulo
 
 **Ilustração técnica (elaborada pelo grupo a partir dos *teardowns*):**
 
-![Arquitetura interna da BW-AF1](docs/img/produto_bw_af1_arquitetura.png)
+![Arquitetura interna da BW-AF1](Projeto_AirFryer/meu-projeto-embarcados/docs/img/produto_bw_af1_arquitetura.png)
 
 > **Fotos do produto real e dos componentes internos:** as fotos de desmontagem estão nas fontes [1] (*review*), [2] (abertura e gravação do módulo) e [3] (placas, relés e módulo). Por direitos autorais, as fotos não foram copiadas para este repositório. *Se o grupo tiver acesso a uma air fryer digital, recomenda-se inserir fotos próprias em `docs/img/`.*
 
@@ -213,7 +213,7 @@ Projetar o sistema de controle e monitoramento de um forno elétrico inteligente
 
 ## 3.2 Arquitetura proposta e justificativa
 
-![Diagrama de blocos](docs/img/arquitetura_blocos.png)
+![Diagrama de blocos](Projeto_AirFryer/meu-projeto-embarcados/docs/img/arquitetura_blocos.png)
 
 **Justificativa da divisão dual-platform:**
 
@@ -239,11 +239,11 @@ Projetar o sistema de controle e monitoramento de um forno elétrico inteligente
 
 ## 3.4 Hardware
 
-O **esquemático completo** está em [`docs/esquematico.pdf`](docs/esquematico.pdf), com 5 folhas: blocos, sensores e atuadores, interligação ESP32 ↔ RPi, potência e bancada, pinagem e BOM.
+O **esquemático completo** está em [`docs/esquematico.pdf`](Projeto_AirFryer/meu-projeto-embarcados/docs/esquematico.pdf), com 5 folhas: blocos, sensores e atuadores, interligação ESP32 ↔ RPi, potência e bancada, pinagem e BOM.
 
-![Sensores e atuadores](docs/img/esquema_controle.png)
+![Sensores e atuadores](Projeto_AirFryer/meu-projeto-embarcados/docs/img/esquema_controle.png)
 
-![Interligação ESP32 ↔ Raspberry Pi](docs/img/esquema_interligacao.png)
+![Interligação ESP32 ↔ Raspberry Pi](Projeto_AirFryer/meu-projeto-embarcados/docs/img/esquema_interligacao.png)
 
 **Decisões de hardware**
 
@@ -255,7 +255,7 @@ O **esquemático completo** está em [`docs/esquematico.pdf`](docs/esquematico.p
 
 ## 3.5 Firmware do ESP32 (FreeRTOS)
 
-Código em [`src/esp32_firmware`](src/esp32_firmware), com framework Arduino-ESP32 (FreeRTOS/ESP-IDF por baixo) e PlatformIO.
+Código em [`src/esp32_firmware`](Projeto_AirFryer/meu-projeto-embarcados/src/esp32_firmware), com framework Arduino-ESP32 (FreeRTOS/ESP-IDF por baixo) e PlatformIO.
 
 **Tarefas e comunicação entre tarefas**
 
@@ -309,9 +309,9 @@ O programa ocupa cerca de 23% da partição de aplicação padrão (1,25 MB).
 
 ## 3.6 Software da Raspberry Pi
 
-Código em [`src/rpi_software`](src/rpi_software), em Python 3 com `pyserial` e Flask. Um único processo roda várias *threads*: **enlace serial** (RX com reconexão automática), ***heartbeat*** (`PING` a cada 2 s), **supervisor** (marca o ESP32 como *offline* se a telemetria parar por mais de 3 s), **LCD** opcional e **servidor web**. O serviço é gerenciado pelo **systemd** (`forno-hmi.service`, com `Restart=always`).
+Código em [`src/rpi_software`](Projeto_AirFryer/meu-projeto-embarcados/src/rpi_software), em Python 3 com `pyserial` e Flask. Um único processo roda várias *threads*: **enlace serial** (RX com reconexão automática), ***heartbeat*** (`PING` a cada 2 s), **supervisor** (marca o ESP32 como *offline* se a telemetria parar por mais de 3 s), **LCD** opcional e **servidor web**. O serviço é gerenciado pelo **systemd** (`forno-hmi.service`, com `Restart=always`).
 
-![HMI web](docs/img/hmi_web.png)
+![HMI web](Projeto_AirFryer/meu-projeto-embarcados/docs/img/hmi_web.png)
 
 *HMI web servida pela RPi (captura durante o ensaio da seção 3.8): temperatura, estado, tempo restante, potência, gráfico em tempo real, eventos e logs para download. Não usa bibliotecas externas e funciona sem internet.*
 
@@ -392,11 +392,11 @@ sequenceDiagram
 
 ### Ensaio ponta a ponta em *Software-in-the-Loop* (SIL)
 
-> **Transparência:** os resultados desta seção foram obtidos **sem hardware**. O simulador `src/esp32_firmware/pc/sil_forno` executa no PC **o mesmo código de controle, FSM e protocolo do firmware**, com um **modelo térmico de 4ª ordem** da air fryer (elemento, ar, alimento e sensor; ~1,7 kW; carga de 500 g a 5 °C) no lugar do hardware. Ele expõe uma **porta serial virtual** à qual o software da RPi se conecta exatamente como faria com a UART real. O arquivo [`data/log_temperatura.csv`](data/log_temperatura.csv) foi **gravado pelo próprio `forno_hmi`** nesse ensaio, em **tempo real**. Os parâmetros do modelo são estimativas de ordem de grandeza e não foram identificados em um aparelho real. **Os números abaixo validam a lógica e a integração, não o desempenho térmico de um forno físico.**
+> **Transparência:** os resultados desta seção foram obtidos **sem hardware**. O simulador `src/esp32_firmware/pc/sil_forno` executa no PC **o mesmo código de controle, FSM e protocolo do firmware**, com um **modelo térmico de 4ª ordem** da air fryer (elemento, ar, alimento e sensor; ~1,7 kW; carga de 500 g a 5 °C) no lugar do hardware. Ele expõe uma **porta serial virtual** à qual o software da RPi se conecta exatamente como faria com a UART real. O arquivo [`data/log_temperatura.csv`](Projeto_AirFryer/meu-projeto-embarcados/data/log_temperatura.csv) foi **gravado pelo próprio `forno_hmi`** nesse ensaio, em **tempo real**. Os parâmetros do modelo são estimativas de ordem de grandeza e não foram identificados em um aparelho real. **Os números abaixo validam a lógica e a integração, não o desempenho térmico de um forno físico.**
 
 Roteiro do ensaio: `START 200 °C / 15 min` → preaquecimento → cozimento → **cesto aberto por 20 s** no meio do preparo ("chacoalhar as batatas") → fim do tempo → resfriamento.
 
-![Resultado do ensaio SIL](docs/img/resultado_sil.png)
+![Resultado do ensaio SIL](Projeto_AirFryer/meu-projeto-embarcados/docs/img/resultado_sil.png)
 
 | Métrica | Valor no ensaio SIL | Observação |
 |---|---|---|
