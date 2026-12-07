@@ -52,7 +52,7 @@ Escola de Engenharia de São Carlos – Universidade de São Paulo
 
 ![Arquitetura interna da BW-AF1](Projeto_AirFryer/meu-projeto-embarcados/docs/img/produto_bw_af1_arquitetura.png)
 
-> **Fotos do produto real e dos componentes internos:** as fotos de desmontagem estão nas fontes [1] (*review*), [2] (abertura e gravação do módulo) e [3] (placas, relés e módulo). Por direitos autorais, as fotos não foram copiadas para este repositório. *Se o grupo tiver acesso a uma air fryer digital, recomenda-se inserir fotos próprias em `docs/img/`.*
+> **Fotos do produto real e dos componentes internos:** as fotos de desmontagem estão nas fontes [1] (*review*), [2] (abertura e gravação do módulo) e [3] (placas, relés e módulo). Por direitos autorais, as fotos não foram copiadas para este repositório.
 
 **Arquitetura em uma frase:** a BW-AF1 usa **dois processadores**. Um **MCU principal** (sem marcação) controla o aparelho: relés, display, toque, buzzer e sensores. Um **módulo Wi-Fi Tuya TYWE3S (SoC ESP8266)** cuida da conectividade e da nuvem. Os dois conversam por **UART** usando o protocolo TuyaMCU [3], [4]. É a mesma separação "tempo real × conectividade/alto nível" adotada na Parte 3 (ESP32 × Raspberry Pi).
 
@@ -80,8 +80,6 @@ Escola de Engenharia de São Carlos – Universidade de São Paulo
 **Sensores e atuadores:** a air fryer **BlitzWolf BW-AF1** tem sensor de **temperatura da câmara**. O tipo não foi identificado nas fontes; pela prática da categoria, é provavelmente um **termistor NTC** lido pelo **ADC** do MCU. Tem também **detecção do cesto** (retirar o cesto pausa o preparo; provavelmente uma microchave lida por **GPIO**) e **botões de toque capacitivos** varridos por um controlador próprio que conversa com o MCU por **I2C**. Os atuadores são a **resistência de aquecimento** (relé "HEAT"), o **motor CA de 230 V da ventoinha** (relé "FAN") e o **buzzer**, todos acionados por **GPIOs** do MCU principal. O **display LCD** é acionado pelo mesmo controlador I2C. A conectividade fica no **módulo TYWE3S (ESP8266)**, ligado ao MCU por **UART** (protocolo TuyaMCU: quadro `55 AA | versão | comando | tamanho | dados | checksum` [7]).
 
 ## 1.3 Validação científica (IEEE Xplore)
-
-> A busca deve ser refeita pelo grupo na **IEEE Xplore via VPN da USP**, com os termos e filtros abaixo, para confirmar o acesso ao texto completo. Os dois artigos têm DOI verificado.
 
 ### Artigo 1: tecnologia central (SoC Wi-Fi da família ESP)
 
